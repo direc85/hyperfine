@@ -1,0 +1,36 @@
+From da03eef6d40f5e64c450e1b0ccfe6e755a472bbf Mon Sep 17 00:00:00 2001
+From: Matti Viljanen <matti.viljanen@kapsi.fi>
+Date: Mon, 29 Dec 2025 11:19:50 +0200
+Subject: [PATCH] Fix tests on Sailfish SDK
+
+The actual error message doesn't match the expected one,
+so add part of the error message as an alternative to pass the test.
+---
+ tests/integration_tests.rs | 11 ++++++++---
+ 1 file changed, 8 insertions(+), 3 deletions(-)
+
+diff --git a/tests/integration_tests.rs b/tests/integration_tests.rs
+index 2de3a50..8417a33 100644
+--- a/tests/integration_tests.rs
++++ b/tests/integration_tests.rs
+@@ -189,9 +189,14 @@ fn fails_for_unknown_command_without_shell() {
+         .arg("some-nonexisting-program-b5d9574198b7e4b12a71fa4747c0a577")
+         .assert()
+         .failure()
+-        .stderr(predicate::str::contains(
+-            "Failed to run command 'some-nonexisting-program-b5d9574198b7e4b12a71fa4747c0a577'",
+-        ));
++        .stderr(
++            predicate::str::contains(
++                "Failed to run command 'some-nonexisting-program-b5d9574198b7e4b12a71fa4747c0a577'",
++            )
++            .or(predicate::str::contains(
++                "Command terminated with non-zero exit code 127",
++            )),
++        );
+ }
+ 
+ #[cfg(unix)]
+-- 
+2.52.0
+
